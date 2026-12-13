@@ -134,6 +134,16 @@ ZMK_HOLD_TAP(hmr,
     quick-tap-ms = <200>;
 };
 
+/* Clear ALL Bluetooth profiles only after a deliberate 3 s hold (SYS layer, Q position).
+ * Tap = nothing; "tap-preferred" means only the full timeout fires it, never another key press.
+ * &bt BT_CLR_ALL takes two cells but hold-tap passes one, hence the wrapper macro. */
+ZMK_MACRO(bt_clr_all_m, bindings = <&bt BT_CLR_ALL>;)
+ZMK_HOLD_TAP(clr_all,
+    flavor = "tap-preferred";
+    tapping-term-ms = <3000>;
+    bindings = <&bt_clr_all_m>, <&none>;
+)
+
 /* Left encoder: scrolls (runtime-configurable from DYA Studio). */
 #undef ZMK_POINTING_DEFAULT_SCRL_VAL
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 100
@@ -249,18 +259,18 @@ ZMK_LAYER(sym_layer,
 
 
 /* SYS (hold Esc): Y U I O = BT profiles 0-3 (BT_MAX_PAIRED=5 minus the split link = 4 profiles),
- * G / H = bootloader (left / right half), T / N = reset (left / right half),
+ * Tab / Enter = bootloader (left / right half), Space / Bksp = reset (left / right half),
  * B = blink battery level on both halves' LEDs, C = blink connection status,
- * / = clear current BT profile, bottom-right = clear ALL profiles. */
+ * / = clear current BT profile, Q held 3 s = clear ALL profiles (reach it with right Esc). */
 ZMK_LAYER(sys_layer,
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮                                    ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    ___           ___           ___           ___           &sys_reset                                         &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  ___
+    &clr_all 0 0  ___           ___           ___           ___                                                &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  ___
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤                      ╭─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    ___           ___           ___           ___           &bootloader                          ___           &bootloader   ___           ___           ___           ___
+    ___           ___           ___           ___           ___                                  ___           ___           ___           ___           ___           ___
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────╮        ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    ___           ___           &ind_con      ___           &ind_bat      ___                    ___           &sys_reset    ___           ___           ___           &bt BT_CLR
+    ___           ___           &ind_con      ___           &ind_bat      ___                    ___           ___           ___           ___           ___           &bt BT_CLR
 //├─────────────┼─────────────┼─────────────┼─────────────┴─────────────┴─────────────┤        ╰─────────────┴─────────────┴─────────────┴─────────────┴─────────────┼─────────────┤
-    ___           ___           ___           ___           ___           ___                    ___           ___                                                     &bt BT_CLR_ALL
+    ___           ___           ___           ___           &sys_reset    &bootloader            &bootloader   &sys_reset                                              ___
 //╰─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────╯        ╰─────────────┴─────────────╯                                          ╰─────────────╯
 )
 

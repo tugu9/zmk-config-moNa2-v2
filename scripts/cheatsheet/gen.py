@@ -67,6 +67,7 @@ def label(b):
     if n == "&bootloader": return ("Boot", "", "boot")
     if n == "&sys_reset": return ("Reset", "", "reset")
     if n == "&caps_word": return ("Caps Word", "", "")
+    if n == "&clr_all": return ("CLR ALL", "hold 3s", "bt danger")
     if n == "&ind_bat": return ("Batt", "LED", "led")
     if n == "&ind_con": return ("Conn", "LED", "led")
     return (" ".join(b), "", "")
@@ -231,10 +232,12 @@ kbd {{ font-family:"IBM Plex Mono",monospace; background:var(--key); border:1px 
     <section class="card" style="justify-items:stretch">
       <header><h2>System &amp; flashing</h2></header>
       <table>
-        <tr><td>Left half</td><td>Hold left <kbd>Esc</kbd> + <kbd>G</kbd>, then drop <kbd>mona2_l.uf2</kbd> on the XIAO-SENSE drive</td></tr>
-        <tr><td>Right half</td><td>Hold right <kbd>Esc</kbd> + <kbd>H</kbd>, then drop <kbd>mona2_r-pmw3610.uf2</kbd></td></tr>
+        <tr><td>Left half</td><td>Hold <kbd>Esc</kbd> + <kbd>Tab</kbd>, then drop <kbd>mona2_l.uf2</kbd> on the XIAO-SENSE drive</td></tr>
+        <tr><td>Right half</td><td>Hold <kbd>Esc</kbd> + <kbd>Enter</kbd>, then drop <kbd>mona2_r-pmw3610.uf2</kbd></td></tr>
         <tr><td>Fallback</td><td>Double-press the reset button on the XIAO board</td></tr>
-        <tr><td>Bluetooth</td><td>Hold <kbd>Esc</kbd> + <kbd>Y U I O</kbd> = profiles 0–3</td></tr>
+        <tr><td>Reset</td><td>Hold <kbd>Esc</kbd> + <kbd>Space</kbd> (left) or <kbd>Bksp</kbd> (right) restarts that half, no flashing</td></tr>
+        <tr><td>Bluetooth</td><td>Hold <kbd>Esc</kbd> + <kbd>Y U I O</kbd> = profiles 0–3. <kbd>Esc</kbd> + <kbd>/</kbd> clears the current one</td></tr>
+        <tr><td>Clear all</td><td>Hold right <kbd>Esc</kbd> and hold <kbd>Q</kbd> for 3 s: wipes every profile</td></tr>
         <tr><td>Battery</td><td>Hold <kbd>Esc</kbd> + <kbd>B</kbd>: each half blinks green &gt;30%, yellow 20–30%, red &lt;20%</td></tr>
         <tr><td>Connection</td><td>Hold <kbd>Esc</kbd> + <kbd>C</kbd>: blue connected, yellow pairing, red disconnected</td></tr>
       </table>

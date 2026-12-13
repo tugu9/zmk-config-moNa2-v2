@@ -67,6 +67,8 @@ def label(b):
     if n == "&bootloader": return ("Boot", "", "boot")
     if n == "&sys_reset": return ("Reset", "", "reset")
     if n == "&caps_word": return ("Caps Word", "", "")
+    if n == "&ind_bat": return ("Batt", "LED", "led")
+    if n == "&ind_con": return ("Conn", "LED", "led")
     return (" ".join(b), "", "")
 
 # grid positions (keymap-drawer moNa2 grid, unit = 56px)
@@ -88,7 +90,7 @@ META = [
     ("Num", "Hold Backspace", "Numpad on the left hand."),
     ("Sym 2", "Hold Enter", "Shifted number-row symbols, numpad layout."),
     ("Sym", "Hold G or H", "Programming symbols on both hands."),
-    ("System", "Hold Esc", "Bluetooth profiles, bootloader and reset."),
+    ("System", "Hold Esc", "Bluetooth profiles, LED status checks, bootloader and reset."),
     ("Mouse", "Hold V", "Mouse buttons for the trackball."),
 ]
 
@@ -172,6 +174,7 @@ h1 {{ margin:0; font-size:44px; font-weight:700; letter-spacing:-.01em }}
 .k.boot {{ background:var(--boot-soft); border-color:var(--held) }} .k.boot .t {{ color:var(--held) }}
 .k.reset, .k.danger {{ background:var(--danger-soft); border-color:var(--danger) }} .k.reset .t, .k.danger .t {{ color:var(--danger) }}
 .k.bt {{ border-color:#7c8fb3 }}
+.k.led {{ background:#e6f4f1; border-color:#2a9d8f }} .k.led .t {{ color:#1f7a6f }} .k.led .h {{ color:#2a9d8f }}
 .k.mouse {{ background:var(--hrm-soft); border-color:var(--hrm) }}
 .k.held {{ background:var(--held) !important; border-color:var(--held) !important }} .k.held .t {{ color:#fff !important; font-size:11px !important; letter-spacing:.06em }} .big .k.held .t {{ font-size:13px !important }}
 .side {{ display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; align-items:stretch }}
@@ -226,12 +229,14 @@ kbd {{ font-family:"IBM Plex Mono",monospace; background:var(--key); border:1px 
 
   <div class="grid">{"".join(layer_cards)}
     <section class="card" style="justify-items:stretch">
-      <header><h2>Flashing</h2></header>
+      <header><h2>System &amp; flashing</h2></header>
       <table>
         <tr><td>Left half</td><td>Hold left <kbd>Esc</kbd> + <kbd>G</kbd>, then drop <kbd>mona2_l.uf2</kbd> on the XIAO-SENSE drive</td></tr>
         <tr><td>Right half</td><td>Hold right <kbd>Esc</kbd> + <kbd>H</kbd>, then drop <kbd>mona2_r-pmw3610.uf2</kbd></td></tr>
         <tr><td>Fallback</td><td>Double-press the reset button on the XIAO board</td></tr>
-        <tr><td>Bluetooth</td><td>Hold <kbd>Esc</kbd> + <kbd>Y U I O P</kbd> = profiles 0–4</td></tr>
+        <tr><td>Bluetooth</td><td>Hold <kbd>Esc</kbd> + <kbd>Y U I O</kbd> = profiles 0–3</td></tr>
+        <tr><td>Battery</td><td>Hold <kbd>Esc</kbd> + <kbd>B</kbd>: each half blinks green &gt;30%, yellow 20–30%, red &lt;20%</td></tr>
+        <tr><td>Connection</td><td>Hold <kbd>Esc</kbd> + <kbd>C</kbd>: blue connected, yellow pairing, red disconnected</td></tr>
       </table>
     </section>
   </div>

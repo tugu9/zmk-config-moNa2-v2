@@ -1,5 +1,6 @@
 #include <behaviors.dtsi>
 #include <behaviors/runtime-sensor-rotate.dtsi>
+#include <behaviors/rgbled_widget.dtsi>  // &ind_bat / &ind_con (LED battery & connection status)
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
@@ -247,13 +248,17 @@ ZMK_LAYER(sym_layer,
 )
 
 
+/* SYS (hold Esc): Y U I O = BT profiles 0-3 (BT_MAX_PAIRED=5 minus the split link = 4 profiles),
+ * G / H = bootloader (left / right half), T / N = reset (left / right half),
+ * B = blink battery level on both halves' LEDs, C = blink connection status,
+ * / = clear current BT profile, bottom-right = clear ALL profiles. */
 ZMK_LAYER(sys_layer,
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮                                    ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    ___           ___           ___           ___           ___                                                &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4
+    ___           ___           ___           ___           &sys_reset                                         &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  ___
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤                      ╭─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
     ___           ___           ___           ___           &bootloader                          ___           &bootloader   ___           ___           ___           ___
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────╮        ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    ___           ___           ___           ___           &sys_reset    ___                    ___           &sys_reset    ___           ___           ___           &bt BT_CLR
+    ___           ___           &ind_con      ___           &ind_bat      ___                    ___           &sys_reset    ___           ___           ___           &bt BT_CLR
 //├─────────────┼─────────────┼─────────────┼─────────────┴─────────────┴─────────────┤        ╰─────────────┴─────────────┴─────────────┴─────────────┴─────────────┼─────────────┤
     ___           ___           ___           ___           ___           ___                    ___           ___                                                     &bt BT_CLR_ALL
 //╰─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────╯        ╰─────────────┴─────────────╯                                          ╰─────────────╯

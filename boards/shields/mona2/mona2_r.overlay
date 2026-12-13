@@ -87,9 +87,10 @@
     x-codes = <INPUT_REL_X>;
     y-codes = <INPUT_REL_Y>;
     xy-to-scroll-enabled;
-    active-layers = <0x000000C0>;  /* layer6 + layer7 */
+    y-invert;                      /* vertical scroll direction flipped (horizontal unchanged) */
+    active-layers = <0x00000002>;  /* layer1 (NAV: hold Space) */
     scale-multiplier = <1>;
-    scale-divisor = <4>;            /* スクロール速度。大きいほど遅い。Studioで調整可 */
+    scale-divisor = <16>;           /* スクロール速度。大きいほど遅い。Studioで調整可 (was 4; 16 matches the Pyuron's 1/16) */
     /* 軸ロック(縦のみ等)が欲しければ AXIS_SNAP_MODE_Y を初期値に */
     /* #include <dt-bindings/zmk/runtime_input_processor.h> 必要 */
     /* axis-snap-mode = <2>; */

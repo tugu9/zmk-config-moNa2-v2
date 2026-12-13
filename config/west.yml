@@ -14,6 +14,8 @@ manifest:
       url-base: https://github.com/caksoylar
     - name: zettaface  # <-- Input Processor Keybind
       url-base: https://github.com/zettaface
+    - name: urob       # <-- zmk-helpers (keymap macros)
+      url-base: https://github.com/urob
   projects:
     # ── ZMK 本体は cormoran さんの DYA Studio 対応 fork に切替 ──
     - name: zmk
@@ -50,5 +52,8 @@ manifest:
     - name: zmk-input-processor-keybind
       remote: zettaface
       revision: main
+    - name: zmk-helpers
+      remote: urob
+      revision: 68e63aad6fb39c01c1d8b945156d6dd69fa480ef  # same pin as the Pyuron config
   self:
     path: config

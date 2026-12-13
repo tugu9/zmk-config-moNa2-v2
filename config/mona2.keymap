@@ -120,6 +120,12 @@ ZMK_HOLD_TAP(hmr,
     hold-trigger-on-release;
 )
 
+/* Layer-taps: tap then quickly press-and-hold to auto-repeat the tap key
+ * (e.g. Space, Backspace), same 200ms window as the HRMs. */
+&lt {
+    quick-tap-ms = <200>;
+};
+
 /* Left encoder: scrolls (runtime-configurable from DYA Studio). */
 #undef ZMK_POINTING_DEFAULT_SCRL_VAL
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 100

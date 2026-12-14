@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Drops tiny pointer movements (vibration, typing) while letting deliberate motion through.
+  See src/input_processor_motion_guard.c for how the rules work.
+
+compatible: "zmk,input-processor-motion-guard"
+
+include: ip_zero_param.yaml
+
+properties:
+  rest-ms:
+    type: int
+    default: 250
+    description: Ball counts as resting after this long without motion
+  window-ms:
+    type: int
+    default: 150
+    description: While resting, motion must reach the threshold within this window
+  rest-threshold:
+    type: int
+    default: 3
+    description: Counts (|x| + |y|) needed to start moving from rest
+  typing-guard-ms:
+    type: int
+    default: 300
+    description: How long after a key press the higher typing threshold applies
+  typing-threshold:
+    type: int
+    default: 8
+    description: Counts needed to start moving shortly after a key press

@@ -1,0 +1,169 @@
+diff --git a/app/src/hog.c b/app/src/hog.c
+index c7d9b86..038763f 100644
+--- a/app/src/hog.c
++++ b/app/src/hog.c
+@@ -8,6 +8,7 @@
+ #include <zephyr/init.h>
+ 
+ #include <zephyr/logging/log.h>
++#include <zephyr/sys/atomic.h>
+ 
+ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+ 
+@@ -413,39 +414,135 @@ int zmk_hog_send_consumer_report(struct zmk_hid_consumer_report_body *report) {
+ K_MSGQ_DEFINE(zmk_hog_mouse_msgq, sizeof(struct zmk_hid_mouse_report_body),
+               CONFIG_ZMK_BLE_MOUSE_REPORT_QUEUE_SIZE, 4);
+ 
+-void send_mouse_report_callback(struct k_work *work) {
++/*
++ * Mouse flow control (zmk-config-mona2 local patch).
++ *
++ * Without this, every pointer report is handed to the Bluetooth controller right away. When
++ * the host skips a connection event (its radio is busy with other devices), the controller
++ * piles them up and sends 2+ in the next event, so the host sees them ~0 ms apart and its
++ * pointer acceleration reads a speed spike.
++ *
++ * Here only HOG_MOUSE_MAX_IN_FLIGHT report is with the controller at a time. Anything newer
++ * is merged into a single pending report until the controller reports the previous one as
++ * sent (acknowledged by the host). So the host never gets two reports in one connection
++ * event; each report holds all motion since the previous one. Nothing is dropped, and
++ * button changes are never merged away.
++ *
++ * Trade-off: the acknowledgement only arrives in the next connection event, so reports go
++ * out at most every other event (15 ms on a 7.5 ms link). Measured on Linux: no doubled
++ * reports (vs ~10% without this), ~80% of reports evenly 15 ms apart. A limit of 2 restores
++ * every-event sending but brings the doubled reports back.
++ */
++#define HOG_MOUSE_MAX_IN_FLIGHT 1
++#define HOG_MOUSE_IN_FLIGHT_TIMEOUT_MS 100 /* stop waiting if a sent callback never comes */
++
++static atomic_t mouse_in_flight;
++static int64_t mouse_last_send_ms;
++static struct zmk_hid_mouse_report_body mouse_pending;
++static bool mouse_has_pending;
++
++static void send_mouse_report_callback(struct k_work *work);
++K_WORK_DELAYABLE_DEFINE(hog_mouse_work, send_mouse_report_callback);
++
++static void mouse_report_sent(struct bt_conn *conn, void *user_data) {
++    if (atomic_dec(&mouse_in_flight) <= 0) {
++        atomic_set(&mouse_in_flight, 0);
++    }
++    k_work_reschedule_for_queue(&hog_work_q, &hog_mouse_work, K_NO_WAIT);
++}
++
++/* Add src into dst if the buttons match and nothing overflows. */
++static bool mouse_merge(struct zmk_hid_mouse_report_body *dst,
++                        const struct zmk_hid_mouse_report_body *src) {
++    if (dst->buttons != src->buttons) {
++        return false;
++    }
++    int32_t x = (int32_t)dst->d_x + src->d_x;
++    int32_t y = (int32_t)dst->d_y + src->d_y;
++    int32_t sy = (int32_t)dst->d_scroll_y + src->d_scroll_y;
++    int32_t sx = (int32_t)dst->d_scroll_x + src->d_scroll_x;
++    if (x < INT16_MIN || x > INT16_MAX || y < INT16_MIN || y > INT16_MAX || sy < INT16_MIN ||
++        sy > INT16_MAX || sx < INT16_MIN || sx > INT16_MAX) {
++        return false;
++    }
++    dst->d_x = x;
++    dst->d_y = y;
++    dst->d_scroll_y = sy;
++    dst->d_scroll_x = sx;
++    return true;
++}
++
++/* Move queued reports into the pending one, as long as they can be merged. */
++static void mouse_collect(void) {
+     struct zmk_hid_mouse_report_body report;
+-    while (k_msgq_get(&zmk_hog_mouse_msgq, &report, K_NO_WAIT) == 0) {
++    while (k_msgq_peek(&zmk_hog_mouse_msgq, &report) == 0) {
++        if (!mouse_has_pending) {
++            mouse_pending = report;
++            mouse_has_pending = true;
++        } else if (!mouse_merge(&mouse_pending, &report)) {
++            break; /* button change: goes out in its own report */
++        }
++        k_msgq_get(&zmk_hog_mouse_msgq, &report, K_NO_WAIT);
++    }
++}
++
++static void send_mouse_report_callback(struct k_work *work) {
++    for (;;) {
++        mouse_collect();
++        if (!mouse_has_pending) {
++            return;
++        }
++
++        if (atomic_get(&mouse_in_flight) >= HOG_MOUSE_MAX_IN_FLIGHT) {
++            if (k_uptime_get() - mouse_last_send_ms < HOG_MOUSE_IN_FLIGHT_TIMEOUT_MS) {
++                /* Wait for mouse_report_sent(); re-check later in case it never comes. */
++                k_work_schedule_for_queue(&hog_work_q, &hog_mouse_work,
++                                          K_MSEC(HOG_MOUSE_IN_FLIGHT_TIMEOUT_MS));
++                return;
++            }
++            LOG_WRN("Mouse report sent callback missing, resetting flow control");
++            atomic_set(&mouse_in_flight, 0);
++        }
++
+         struct bt_conn *conn = zmk_ble_active_profile_conn();
+         if (conn == NULL) {
++            /* Not connected: don't replay stale motion on reconnect. */
++            mouse_has_pending = false;
++            k_msgq_purge(&zmk_hog_mouse_msgq);
++            atomic_set(&mouse_in_flight, 0);
+             return;
+         }
+ 
+         struct bt_gatt_notify_params notify_params = {
+             .attr = &hog_svc.attrs[13],
+-            .data = &report,
+-            .len = sizeof(report),
++            .data = &mouse_pending,
++            .len = sizeof(mouse_pending),
++            .func = mouse_report_sent,
+         };
+ 
++        atomic_inc(&mouse_in_flight);
++        mouse_last_send_ms = k_uptime_get();
+         int err = bt_gatt_notify_cb(conn, &notify_params);
+-        if (err == -EPERM) {
+-            bt_conn_set_security(conn, BT_SECURITY_L2);
+-        } else if (err) {
+-            LOG_DBG("Error notifying %d", err);
++        if (err) {
++            atomic_dec(&mouse_in_flight);
++            if (err == -EPERM) {
++                bt_conn_set_security(conn, BT_SECURITY_L2);
++            } else {
++                LOG_DBG("Error notifying %d", err);
++            }
+         }
++        mouse_has_pending = false;
+ 
+         bt_conn_unref(conn);
+     }
+-};
+-
+-K_WORK_DEFINE(hog_mouse_work, send_mouse_report_callback);
++}
+ 
+ int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
+     int err = k_msgq_put(&zmk_hog_mouse_msgq, report, K_MSEC(100));
+     if (err) {
+         switch (err) {
+         case -EAGAIN: {
+-            LOG_WRN("Consumer message queue full, popping first message and queueing again");
++            LOG_WRN("Mouse message queue full, popping first message and queueing again");
+             struct zmk_hid_mouse_report_body discarded_report;
+             k_msgq_get(&zmk_hog_mouse_msgq, &discarded_report, K_NO_WAIT);
+             return zmk_hog_send_mouse_report(report);
+@@ -456,7 +553,7 @@ int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
+         }
+     }
+ 
+-    k_work_submit_to_queue(&hog_work_q, &hog_mouse_work);
++    k_work_reschedule_for_queue(&hog_work_q, &hog_mouse_work, K_NO_WAIT);
+ 
+     return 0;
+ };

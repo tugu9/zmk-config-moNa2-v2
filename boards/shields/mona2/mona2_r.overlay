@@ -110,8 +110,22 @@
      → 該当レイヤー以外では素通しでマウスとして動作
    scroller {} 子ノードは使わない(レイヤー固定になるため)
    ────────────────────────────────────────────────────── */
+/* Motion guard: drops vibration jitter (e.g. from typing) before it reaches the cursor.
+   Code: src/input_processor_motion_guard.c. Counts are sensor counts at the CPI above. */
+/ {
+    zip_motion_guard: zip_motion_guard {
+        compatible = "zmk,input-processor-motion-guard";
+        #input-processor-cells = <0>;
+        rest-ms = <250>;           /* still this long = resting */
+        window-ms = <150>;         /* from rest, motion must add up within this window */
+        rest-threshold = <3>;      /* counts needed to start moving from rest */
+        typing-guard-ms = <300>;   /* after any key press... */
+        typing-threshold = <8>;    /* ...this many counts are needed instead */
+    };
+};
+
 &trackball_central_listener {
     status = "okay";
     device = <&trackball_central>;
-    input-processors = <&mouse_runtime_input_processor &scroll_runtime_input_processor>;
+    input-processors = <&zip_motion_guard &mouse_runtime_input_processor &scroll_runtime_input_processor>;
 };

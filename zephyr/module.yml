@@ -1,3 +1,8 @@
+name: zmk-config-mona2
 build:
+  # root CMakeLists.txt / Kconfig: custom firmware code (motion guard input processor)
+  cmake: .
+  kconfig: Kconfig
   settings:
     board_root: .
+    dts_root: .

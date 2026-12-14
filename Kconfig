@@ -1,0 +1,7 @@
+DT_COMPAT_ZMK_INPUT_PROCESSOR_MOTION_GUARD := zmk,input-processor-motion-guard
+
+config ZMK_INPUT_PROCESSOR_MOTION_GUARD
+    bool "Motion guard input processor (drops vibration jitter)"
+    default $(dt_compat_enabled,$(DT_COMPAT_ZMK_INPUT_PROCESSOR_MOTION_GUARD))
+    depends on ZMK_POINTING
+

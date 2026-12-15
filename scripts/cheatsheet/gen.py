@@ -210,7 +210,7 @@ kbd {{ font-family:"IBM Plex Mono",monospace; background:var(--key); border:1px 
         <tr><td><kbd>W</kbd> + <kbd>E</kbd></td><td>Esc</td></tr>
         <tr><td><kbd>E</kbd> + <kbd>I</kbd></td><td>Caps Word (capitalizes until a non-letter key)</td></tr>
         <tr><td><kbd>I</kbd> + <kbd>O</kbd></td><td>Ctrl+Backspace (delete word)</td></tr>
-        <tr><td>50 ms</td><td>Both keys must go down within this window</td></tr>
+        <tr><td>30 ms</td><td>Both keys must go down within this window</td></tr>
         <tr><td>150 ms idle</td><td>Only fire after a short pause in typing, so rolls don't trigger them</td></tr>
       </table></section>
       <section class="card"><h3>Timing</h3><table>

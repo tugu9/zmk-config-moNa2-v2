@@ -9,7 +9,7 @@
  *   COMBO_TERM: both keys must go down within this window.
  *   COMBO_IDLE: combos only fire if no key was pressed in the previous N ms,
  *               so rolls while typing (we, -tion, their) never trigger them. */
-#define COMBO_TERM 50
+#define COMBO_TERM 30
 #define COMBO_IDLE 150
 
 #include "zmk-helpers/helper.h"

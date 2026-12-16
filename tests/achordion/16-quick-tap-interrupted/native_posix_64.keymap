@@ -1,0 +1,13 @@
+/* another key between the taps cancels the quick tap */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,50)
+        ZMK_MOCK_RELEASE(0,0,20)
+        ZMK_MOCK_PRESS(0,2,20)
+        ZMK_MOCK_RELEASE(0,2,20)
+        ZMK_MOCK_PRESS(0,0,400)
+        ZMK_MOCK_RELEASE(0,0,300)
+    >;
+};

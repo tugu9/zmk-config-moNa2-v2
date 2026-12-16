@@ -5,3 +5,21 @@ config ZMK_INPUT_PROCESSOR_MOTION_GUARD
     default $(dt_compat_enabled,$(DT_COMPAT_ZMK_INPUT_PROCESSOR_MOTION_GUARD))
     depends on ZMK_POINTING
 
+DT_COMPAT_ZMK_BEHAVIOR_ACHORDION := zmk,behavior-achordion
+
+config ZMK_BEHAVIOR_ACHORDION
+    bool "Achordion hold-tap (QMK permissive hold + Achordion home row mods)"
+    default $(dt_compat_enabled,$(DT_COMPAT_ZMK_BEHAVIOR_ACHORDION))
+    depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+
+if ZMK_BEHAVIOR_ACHORDION
+
+config ZMK_BEHAVIOR_ACHORDION_MAX_HELD
+    int "Maximum achordion keys held at once"
+    default 10
+
+config ZMK_BEHAVIOR_ACHORDION_MAX_CAPTURED_EVENTS
+    int "Maximum key events captured while a key is undecided"
+    default 40
+
+endif

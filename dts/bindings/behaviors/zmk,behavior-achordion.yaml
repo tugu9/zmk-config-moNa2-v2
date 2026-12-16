@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Hold-tap that reproduces QMK's PERMISSIVE_HOLD tapping plus Achordion
+  (see src/behaviors/behavior_achordion.c for the exact rules).
+
+compatible: "zmk,behavior-achordion"
+
+include: two_param.yaml
+
+properties:
+  bindings:
+    type: phandles
+    required: true
+    description: Hold behavior, then tap behavior (like hold-tap).
+  tapping-term-ms:
+    type: int
+    default: 200
+    description: QMK TAPPING_TERM.
+  quick-tap-ms:
+    type: int
+    default: -1
+    description: |
+      QMK QUICK_TAP_TERM, measured from the release of the previous tap.
+      -1 means the same as tapping-term-ms (QMK's default).
+  achordion-timeout-ms:
+    type: int
+    default: 1000
+    description: |
+      Achordion timeout, counted from the key press: after it the key is a hold
+      even for same-hand keys. 0 disables achordion for this key.
+  eager-mods:
+    type: int
+    default: 0
+    description: |
+      Modifier bits (MOD_LSFT | MOD_LCTL ...) pressed as soon as the key is
+      unsettled (achordion_eager_mod). Only for &kp hold bindings.
+  hold-trigger-key-positions:
+    type: array
+    default: []
+    description: |
+      Positions that settle the key as a hold when pressed while it is unsettled
+      (achordion_chord): the opposite hand and the thumbs.

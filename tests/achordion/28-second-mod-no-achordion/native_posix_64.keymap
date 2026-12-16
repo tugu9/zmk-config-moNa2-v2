@@ -1,0 +1,13 @@
+/* while F is held as shift, K gets no achordion: K held + same-hand J -> ctrl+J */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,250)
+        ZMK_MOCK_PRESS(0,5,200)
+        ZMK_MOCK_PRESS(0,4,30)
+        ZMK_MOCK_RELEASE(0,4,30)
+        ZMK_MOCK_RELEASE(0,5,30)
+        ZMK_MOCK_RELEASE(0,0,300)
+    >;
+};

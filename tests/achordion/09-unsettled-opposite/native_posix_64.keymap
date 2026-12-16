@@ -1,0 +1,11 @@
+/* held past the term, then an opposite-hand key -> hold */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,250)
+        ZMK_MOCK_PRESS(0,4,50)
+        ZMK_MOCK_RELEASE(0,4,50)
+        ZMK_MOCK_RELEASE(0,0,300)
+    >;
+};

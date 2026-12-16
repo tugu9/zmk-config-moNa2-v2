@@ -94,44 +94,86 @@
 #define KEYS_R RT0 RT1 RT2 RT3 RT4 RMX RM0 RM1 RM2 RM3 RM4 RB0 RB1 RB2 RB3 RB4 RB5 // right hand
 #define THUMBS LH3 LH2 LHX LHT LH1 LH0 RH0 RH1 RH3                                 // thumbs
 
-/* Homerow mods, ported from the kanata config (dotfiles/.config/kanata/thinkpad.kbd)
+/* Homerow mods and layer-taps, ported from the QMK Keyball44 keymap
+ * (keyball/keyball44/keymaps/tugu_miryoku: PERMISSIVE_HOLD, TAPPING_TERM 170, Achordion).
+ * They use this repo's "zmk,behavior-achordion" (src/behaviors/behavior_achordion.c), which
+ * reproduces that mechanism rather than ZMK's hold-tap flavors:
  *
- * kanata: (tap-hold-release-keys 200 200 (multi x @tap) mod $same-hand-keys)
- *   - "release" (permissive hold)  -> flavor = "balanced"
- *   - 200ms tap-repeat / hold time -> quick-tap-ms / tapping-term-ms = 200
- *   - same-hand key => tap          -> hold-trigger-key-positions
- *   - @tap "nomods" typing layer    -> require-prior-idle-ms
- * Unlike kanata, hold-trigger-on-release defers the same-hand check until the
- * other key is released, so same-hand mod combos (e.g. D+F = Ctrl+Shift) still
- * work and kanata's one-shot mod chords aren't needed.
+ *   QMK tapping (170 ms, permissive hold):
+ *     - released within 170 ms (also when rolling into the next key)          -> tap
+ *     - another key pressed AND released while it is held                     -> hold (*)
+ *     - still held at 170 ms                                                  -> hold (*)
+ *     - tap, then press again within 170 ms of the release                    -> repeats the tap
+ *   (*) Achordion then decides with the next key, up to 500 ms after the press:
+ *     - opposite hand or a thumb key                                          -> hold
+ *     - same hand                                                             -> tap
+ *     - same-hand homerow mod that is itself held (e.g. D+F = Ctrl+Shift)     -> hold
+ *     - nothing else pressed before release, or 500 ms reached                -> hold
+ *     Shift and Ctrl are sent right away while undecided (eager mods) and withdrawn on a tap.
+ *
+ * Thumb layer-taps skip achordion (QMK: achordion_timeout() = 0, "instant layer switch on
+ * thumb keys"): plain permissive hold, so thumb + same-hand key reaches the layer too.
  */
 
-/* Left-hand HRMs. */
-ZMK_HOLD_TAP(hml,
-    flavor = "balanced";
-    tapping-term-ms = <200>;
-    quick-tap-ms = <200>;
-    require-prior-idle-ms = <100>;
-    bindings = <&kp>, <&kp>;
-    hold-trigger-key-positions = <KEYS_R THUMBS>;
-    hold-trigger-on-release;
-)
+#ifdef KEYMAP_DRAWER
+#define ACHORDION_COMPAT "zmk,behavior-hold-tap"  // keymap-drawer only knows stock hold-taps
+#else
+#define ACHORDION_COMPAT "zmk,behavior-achordion"
+#endif
 
-/* Right-hand HRMs. */
-ZMK_HOLD_TAP(hmr,
-    flavor = "balanced";
-    tapping-term-ms = <200>;
-    quick-tap-ms = <200>;
-    require-prior-idle-ms = <100>;
-    bindings = <&kp>, <&kp>;
-    hold-trigger-key-positions = <KEYS_L THUMBS>;
-    hold-trigger-on-release;
-)
+#define HRM_EAGER_MODS (MOD_LSFT | MOD_RSFT | MOD_LCTL | MOD_RCTL)
 
-/* Layer-taps: tap then quickly press-and-hold to auto-repeat the tap key
- * (e.g. Space, Backspace), same 200ms window as the HRMs. */
-&lt {
-    quick-tap-ms = <200>;
+/ {
+    behaviors {
+        hml: hml {
+            compatible = ACHORDION_COMPAT;
+            #binding-cells = <2>;
+            bindings = <&kp>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <500>;
+            eager-mods = <HRM_EAGER_MODS>;
+            hold-trigger-key-positions = <KEYS_R THUMBS>;
+        };
+        hmr: hmr {
+            compatible = ACHORDION_COMPAT;
+            #binding-cells = <2>;
+            bindings = <&kp>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <500>;
+            eager-mods = <HRM_EAGER_MODS>;
+            hold-trigger-key-positions = <KEYS_L THUMBS>;
+        };
+        /* Layer-taps on alpha keys (G, H, V): achordion like the homerow mods, no eager mods. */
+        ltl: ltl {
+            compatible = ACHORDION_COMPAT;
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <500>;
+            hold-trigger-key-positions = <KEYS_R THUMBS>;
+        };
+        ltr: ltr {
+            compatible = ACHORDION_COMPAT;
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <500>;
+            hold-trigger-key-positions = <KEYS_L THUMBS>;
+        };
+        /* Thumb layer-taps: permissive hold only. */
+        ltt: ltt {
+            compatible = ACHORDION_COMPAT;
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <0>;
+        };
+    };
 };
 
 /* Clear ALL Bluetooth profiles only after a deliberate 3 s hold (SYS layer, Q position).
@@ -183,11 +225,11 @@ ZMK_LAYER(default_layer,
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮                                    ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
     &kp Q         &kp W         &kp E         &kp R         &kp T                                              &kp Y         &kp U         &kp I         &kp O         &kp P
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤                      ╭─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &hml LGUI A   &hml LALT S   &hml LCTRL D  &hml LSHFT F  &lt SYM G                            ___           &lt SYM H     &hmr RSHFT J  &hmr LCTRL K  &hmr LALT L   &hmr RGUI SQT
+    &hml LGUI A   &hml LALT S   &hml LCTRL D  &hml LSHFT F  &ltl SYM G                           ___           &ltr SYM H    &hmr RSHFT J  &hmr LCTRL K  &hmr LALT L   &hmr RGUI SQT
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────╮        ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp Z         &kp X         &kp C         &lt PTR V     &kp B         ___                    ___           &kp N         &kp M         &kp COMMA     &kp DOT       &kp SLASH
+    &kp Z         &kp X         &kp C         &ltl PTR V    &kp B         ___                    ___           &kp N         &kp M         &kp COMMA     &kp DOT       &kp SLASH
 //├─────────────┼─────────────┼─────────────┼─────────────┴─────────────┴─────────────┤        ╰─────────────┴─────────────┴─────────────┴─────────────┴─────────────┼─────────────┤
-    &lt SYS ESC   ___           ___           ___           &lt NAV SPACE &lt FUN TAB             &lt HYM ENTER  &lt NUM BSPC                                            &lt SYS ESC
+    &ltt SYS ESC  ___           ___           ___           &ltt NAV SPACE &ltt FUN TAB          &ltt HYM ENTER &ltt NUM BSPC                                           &ltt SYS ESC
 //╰─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────╯        ╰─────────────┴─────────────╯                                          ╰─────────────╯
 ,   /* sensors: left encoder scrolls; right encoder (not fitted) volume */
     &rsr_default &inc_dec_kp C_VOL_DN C_VOL_UP

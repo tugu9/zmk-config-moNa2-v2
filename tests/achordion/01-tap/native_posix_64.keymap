@@ -1,0 +1,9 @@
+/* quick tap of a home row mod types the letter */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,50)
+        ZMK_MOCK_RELEASE(0,0,300)
+    >;
+};

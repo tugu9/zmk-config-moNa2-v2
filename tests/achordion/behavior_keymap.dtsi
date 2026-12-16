@@ -1,0 +1,72 @@
+/* Test layout, one row of 8 keys:
+ *
+ *   pos:   0        1        2   3           4   5        6        7
+ *   base:  &hml     &hml     D   &ltt        J   &hmr     &ltl     X
+ *          LSHFT F  LALT S       1 SPACE         RCTRL K  1 G
+ *   hand:  left     left     L   thumb       R   right    left     L
+ *   layer 1: N1..N8 (thumb and G transparent)
+ *
+ * Timings match config/mona2.keymap: tapping term 170, quick tap 170, achordion 500,
+ * eager Shift/Ctrl.
+ */
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/modifiers.h>
+#include <dt-bindings/zmk/kscan_mock.h>
+
+&kscan {
+    rows = <1>;
+    columns = <8>;
+};
+
+/ {
+    behaviors {
+        hml: hml {
+            compatible = "zmk,behavior-achordion";
+            #binding-cells = <2>;
+            bindings = <&kp>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <500>;
+            eager-mods = <(MOD_LSFT | MOD_RSFT | MOD_LCTL | MOD_RCTL)>;
+            hold-trigger-key-positions = <3 4 5>;
+        };
+        hmr: hmr {
+            compatible = "zmk,behavior-achordion";
+            #binding-cells = <2>;
+            bindings = <&kp>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <500>;
+            eager-mods = <(MOD_LSFT | MOD_RSFT | MOD_LCTL | MOD_RCTL)>;
+            hold-trigger-key-positions = <0 1 2 3 6 7>;
+        };
+        ltl: ltl {
+            compatible = "zmk,behavior-achordion";
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <500>;
+            hold-trigger-key-positions = <3 4 5>;
+        };
+        ltt: ltt {
+            compatible = "zmk,behavior-achordion";
+            #binding-cells = <2>;
+            bindings = <&mo>, <&kp>;
+            tapping-term-ms = <170>;
+            quick-tap-ms = <170>;
+            achordion-timeout-ms = <0>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+        base {
+            bindings = <&hml LSHFT F &hml LALT S &kp D &ltt 1 SPACE &kp J &hmr RCTRL K &ltl 1 G &kp X>;
+        };
+        one {
+            bindings = <&kp N1 &kp N2 &kp N3 &trans &kp N5 &kp N6 &trans &kp N8>;
+        };
+    };
+};

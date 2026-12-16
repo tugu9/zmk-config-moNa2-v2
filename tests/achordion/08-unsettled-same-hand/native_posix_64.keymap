@@ -1,0 +1,11 @@
+/* held past the term (eager shift on), then a same-hand key -> shift withdrawn, tap */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,250)
+        ZMK_MOCK_PRESS(0,2,50)
+        ZMK_MOCK_RELEASE(0,2,50)
+        ZMK_MOCK_RELEASE(0,0,300)
+    >;
+};

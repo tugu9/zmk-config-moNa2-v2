@@ -1,0 +1,11 @@
+/* unsettled, same-hand mod pressed, mod key released, then other released -> letters in order */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,180)
+        ZMK_MOCK_PRESS(0,1,10)
+        ZMK_MOCK_RELEASE(0,0,10)
+        ZMK_MOCK_RELEASE(0,1,300)
+    >;
+};

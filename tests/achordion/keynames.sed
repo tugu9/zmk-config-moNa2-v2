@@ -1,0 +1,17 @@
+s/ 09$/ F/
+s/ 16$/ S/
+s/ 07$/ D/
+s/ 2C$/ SPACE/
+s/ 0D$/ J/
+s/ 0E$/ K/
+s/ 0A$/ G/
+s/ 1B$/ X/
+s/ 1E$/ N1/
+s/ 1F$/ N2/
+s/ 20$/ N3/
+s/ 22$/ N5/
+s/ 23$/ N6/
+s/ 25$/ N8/
+s/ E1$/ LSHIFT/
+s/ E2$/ LALT/
+s/ E4$/ RCTRL/

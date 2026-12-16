@@ -1,0 +1,13 @@
+/* unsettled mod + thumb key -> hold, thumb works as layer */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,250)
+        ZMK_MOCK_PRESS(0,3,30)
+        ZMK_MOCK_PRESS(0,4,30)
+        ZMK_MOCK_RELEASE(0,4,30)
+        ZMK_MOCK_RELEASE(0,3,30)
+        ZMK_MOCK_RELEASE(0,0,300)
+    >;
+};

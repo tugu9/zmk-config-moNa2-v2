@@ -1,0 +1,11 @@
+/* same-hand key still down when the tapping term ends -> tap */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,100)
+        ZMK_MOCK_PRESS(0,2,150)
+        ZMK_MOCK_RELEASE(0,2,50)
+        ZMK_MOCK_RELEASE(0,0,300)
+    >;
+};

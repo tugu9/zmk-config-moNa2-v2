@@ -1,0 +1,9 @@
+/* thumb held alone past the term -> nothing */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,3,250)
+        ZMK_MOCK_RELEASE(0,3,300)
+    >;
+};

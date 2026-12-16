@@ -1,0 +1,11 @@
+/* thumb tap then hold -> repeats space */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,3,50)
+        ZMK_MOCK_RELEASE(0,3,50)
+        ZMK_MOCK_PRESS(0,3,400)
+        ZMK_MOCK_RELEASE(0,3,300)
+    >;
+};

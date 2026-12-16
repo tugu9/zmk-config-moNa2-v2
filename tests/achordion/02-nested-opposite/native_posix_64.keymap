@@ -1,0 +1,11 @@
+/* opposite-hand key pressed and released inside: permissive hold, opposite hand -> hold */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,30)
+        ZMK_MOCK_PRESS(0,4,30)
+        ZMK_MOCK_RELEASE(0,4,30)
+        ZMK_MOCK_RELEASE(0,0,300)
+    >;
+};

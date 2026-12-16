@@ -1,0 +1,11 @@
+/* thumb has no achordion: nested same-side key -> layer */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,3,30)
+        ZMK_MOCK_PRESS(0,2,30)
+        ZMK_MOCK_RELEASE(0,2,30)
+        ZMK_MOCK_RELEASE(0,3,300)
+    >;
+};

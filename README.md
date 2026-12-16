@@ -37,6 +37,7 @@ DYA Studio は ZMK Studio をベースに、
 | `&studio_unlock` を `ble_win` / `ble_mac` レイヤー右上に配置 | `config/mona2.keymap` |
 | 全レイヤーに `display-name` を設定 (DYA Studio 上で `WIN / MAC / NUM_W / NUM_M / MOUSE_W / MOUSE_M / SCRL_W / SCRL_M / FN_W / FN_M / BLE_W / BLE_M` と表示) | `config/mona2.keymap` |
 | `studio-rpc-usb-uart` snippet (中央側) | `build.yaml` |
+| ホームロウモッド／レイヤータップ: QMK (Keyball44) の PERMISSIVE_HOLD + Achordion をそのまま再現する独自ビヘイビア `zmk,behavior-achordion` (テスト: `tests/achordion/run.sh`) | `src/behaviors/behavior_achordion.c`, `config/mona2.keymap` |
 
 > **Note:**
 > - DYA Studio で行った変更は **中央側 (右手) の Flash** に保存されます。初期化したい場合は `settings_reset` ファームウェアを書き込んでください。

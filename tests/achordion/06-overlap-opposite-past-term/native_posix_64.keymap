@@ -1,0 +1,11 @@
+/* opposite-hand key still down when the tapping term ends -> hold, even if the mod key is released first */
+#include "../behavior_keymap.dtsi"
+
+&kscan {
+    events = <
+        ZMK_MOCK_PRESS(0,0,100)
+        ZMK_MOCK_PRESS(0,4,150)
+        ZMK_MOCK_RELEASE(0,0,50)
+        ZMK_MOCK_RELEASE(0,4,300)
+    >;
+};

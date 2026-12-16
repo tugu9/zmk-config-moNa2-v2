@@ -43,6 +43,7 @@ KEY = {
     "LSHFT": "Shift", "RSHFT": "Shift",
     "LC(BSPC)": "Ctrl+Bksp",
 }
+LAYER_TAPS = ("&lt", "&ltl", "&ltr", "&ltt")  # stock + achordion layer-taps
 LAYER_NAME = {"NAV": "Nav", "FUN": "Fn", "NUM": "Num", "HYM": "Sym 2", "SYM": "Sym", "SYS": "System", "PTR": "Mouse"}
 
 def kc(c):
@@ -57,7 +58,7 @@ def label(b):
     if n == "&none": return ("", "", "none")
     if n == "&kp": return (kc(b[1]), "", "")
     if n in ("&hml", "&hmr"): return (kc(b[2]), kc(b[1]), "hrm")
-    if n == "&lt": return (kc(b[2]), LAYER_NAME[b[1]], "lt lt-" + b[1].lower())
+    if n in LAYER_TAPS: return (kc(b[2]), LAYER_NAME[b[1]], "lt lt-" + b[1].lower())
     if n == "&sk": return (kc(b[1]), "", "sk")
     if n == "&mkp": return ({"LCLK": "Left", "MCLK": "Mid", "RCLK": "Right"}[b[1]], "click", "mouse")
     if n == "&bt":
@@ -82,7 +83,7 @@ ROWS = [0]*10 + [1]*11 + [2]*12 + [3]*9
 # which default-layer key activates each layer
 ACTIVATOR = {}
 for i, b in enumerate(layers[0][1]):
-    if b[0] == "&lt": ACTIVATOR.setdefault(LAYER_IDX[b[1]], []).append(i)
+    if b[0] in LAYER_TAPS: ACTIVATOR.setdefault(LAYER_IDX[b[1]], []).append(i)
 
 META = [
     ("Base", "Always on", "Tap for the letter, hold for the modifier or layer shown underneath."),

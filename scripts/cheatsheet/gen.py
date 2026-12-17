@@ -237,7 +237,7 @@ kbd {{ font-family:"IBM Plex Mono",monospace; background:var(--key); border:1px 
         <tr><td>Right half</td><td>Hold <kbd>Esc</kbd> + <kbd>Enter</kbd>, then drop <kbd>mona2_r-pmw3610.uf2</kbd></td></tr>
         <tr><td>Fallback</td><td>Double-press the reset button on the XIAO board</td></tr>
         <tr><td>Reset</td><td>Hold <kbd>Esc</kbd> + <kbd>Space</kbd> (left) or <kbd>Bksp</kbd> (right) restarts that half, no flashing</td></tr>
-        <tr><td>Bluetooth</td><td>Hold <kbd>Esc</kbd> + <kbd>Y U I O</kbd> = profiles 0–3. <kbd>Esc</kbd> + <kbd>/</kbd> clears the current one</td></tr>
+        <tr><td>Bluetooth</td><td>Hold <kbd>Esc</kbd> + <kbd>Y U I O P</kbd> = profiles 0–4. <kbd>Esc</kbd> + <kbd>/</kbd> clears the current one</td></tr>
         <tr><td>Clear all</td><td>Hold right <kbd>Esc</kbd> and hold <kbd>Q</kbd> for 3 s: wipes every profile</td></tr>
         <tr><td>Battery</td><td>Hold <kbd>Esc</kbd> + <kbd>B</kbd>: each half blinks green &gt;30%, yellow 20–30%, red &lt;20%</td></tr>
         <tr><td>Connection</td><td>Hold <kbd>Esc</kbd> + <kbd>C</kbd>: blue connected, yellow pairing, red disconnected</td></tr>

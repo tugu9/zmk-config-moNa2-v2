@@ -300,13 +300,13 @@ ZMK_LAYER(sym_layer,
 )
 
 
-/* SYS (hold Esc): Y U I O = BT profiles 0-3 (BT_MAX_PAIRED=5 minus the split link = 4 profiles),
+/* SYS (hold Esc): Y U I O P = BT profiles 0-4 (ZMK default BT_MAX_PAIRED=6 minus the split link),
  * Tab / Enter = bootloader (left / right half), Space / Bksp = reset (left / right half),
  * B = blink battery level on both halves' LEDs, C = blink connection status,
  * / = clear current BT profile, Q held 3 s = clear ALL profiles (reach it with right Esc). */
 ZMK_LAYER(sys_layer,
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮                                    ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &clr_all 0 0  ___           ___           ___           ___                                                &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  ___
+    &clr_all 0 0  ___           ___           ___           ___                                                &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤                      ╭─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
     ___           ___           ___           ___           ___                                  ___           ___           ___           ___           ___           ___
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────╮        ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤

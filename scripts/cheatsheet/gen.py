@@ -65,6 +65,8 @@ def label(b):
         if b[1] == "BT_SEL": return (f"BT {b[2]}", "", "bt")
         if b[1] == "BT_CLR": return ("BT clr", "this", "bt danger")
         if b[1] == "BT_CLR_ALL": return ("BT clr", "all", "bt danger")
+    if n == "&out":
+        return ({"OUT_USB": "USB", "OUT_BLE": "BT", "OUT_TOG": "USB/BT"}[b[1]], "out", "out")
     if n == "&bootloader": return ("Boot", "", "boot")
     if n == "&sys_reset": return ("Reset", "", "reset")
     if n == "&caps_word": return ("Caps Word", "", "")
@@ -92,7 +94,7 @@ META = [
     ("Num", "Hold Backspace", "Numpad on the left hand."),
     ("Sym 2", "Hold Enter", "Shifted number-row symbols, numpad layout."),
     ("Sym", "Hold G or H", "Programming symbols on both hands."),
-    ("System", "Hold Esc", "Bluetooth profiles, LED status checks, bootloader and reset."),
+    ("System", "Hold Esc", "Bluetooth profiles, USB / Bluetooth output, LED status checks, bootloader and reset."),
     ("Mouse", "Hold V", "Mouse buttons for the trackball."),
 ]
 
@@ -132,6 +134,15 @@ for li in range(1, 8):
       <p>{desc}</p>{board(li)}</section>''')
 
 base_title, _, base_desc = META[0]
+
+# output-select row, only when the System layer has &out keys
+OUT_ROW = ""
+_sys = layers[LAYER_IDX["SYS"]][1]
+_out = {b[1]: i for i, b in enumerate(_sys) if b[0] == "&out"}
+if "OUT_USB" in _out and "OUT_BLE" in _out:
+    _letter = lambda i: label(layers[0][1][i])[0]
+    OUT_ROW = (f'<tr><td>Output</td><td>Hold <kbd>Esc</kbd> + <kbd>{_letter(_out["OUT_USB"])}</kbd> = USB (wired computer), '
+               f'<kbd>{_letter(_out["OUT_BLE"])}</kbd> = Bluetooth (current profile). Cable stays in and charging; the choice is remembered</td></tr>')
 
 page = f'''<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
@@ -176,6 +187,7 @@ h1 {{ margin:0; font-size:44px; font-weight:700; letter-spacing:-.01em }}
 .k.boot {{ background:var(--boot-soft); border-color:var(--held) }} .k.boot .t {{ color:var(--held) }}
 .k.reset, .k.danger {{ background:var(--danger-soft); border-color:var(--danger) }} .k.reset .t, .k.danger .t {{ color:var(--danger) }}
 .k.bt {{ border-color:#7c8fb3 }}
+.k.out {{ background:#ece6f8; border-color:#6b4fbb }} .k.out .t {{ color:#4b3391 }} .k.out .h {{ color:#6b4fbb }}
 .k.led {{ background:#e6f4f1; border-color:#2a9d8f }} .k.led .t {{ color:#1f7a6f }} .k.led .h {{ color:#2a9d8f }}
 .k.mouse {{ background:var(--hrm-soft); border-color:var(--hrm) }}
 .k.held {{ background:var(--held) !important; border-color:var(--held) !important }} .k.held .t {{ color:#fff !important; font-size:11px !important; letter-spacing:.06em }} .big .k.held .t {{ font-size:13px !important }}
@@ -238,6 +250,7 @@ kbd {{ font-family:"IBM Plex Mono",monospace; background:var(--key); border:1px 
         <tr><td>Fallback</td><td>Double-press the reset button on the XIAO board</td></tr>
         <tr><td>Reset</td><td>Hold <kbd>Esc</kbd> + <kbd>Space</kbd> (left) or <kbd>Bksp</kbd> (right) restarts that half, no flashing</td></tr>
         <tr><td>Bluetooth</td><td>Hold <kbd>Esc</kbd> + <kbd>Y U I O P</kbd> = profiles 0–4. <kbd>Esc</kbd> + <kbd>/</kbd> clears the current one</td></tr>
+        {OUT_ROW}
         <tr><td>Clear all</td><td>Hold right <kbd>Esc</kbd> and hold <kbd>Q</kbd> for 3 s: wipes every profile</td></tr>
         <tr><td>Battery</td><td>Hold <kbd>Esc</kbd> + <kbd>B</kbd>: each half blinks green &gt;30%, yellow 20–30%, red &lt;20%</td></tr>
         <tr><td>Connection</td><td>Hold <kbd>Esc</kbd> + <kbd>C</kbd>: blue connected, yellow pairing, red disconnected</td></tr>

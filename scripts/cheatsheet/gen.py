@@ -36,7 +36,7 @@ KEY = {
     "GRAVE": "`", "TILDE": "~", "HASH": "#", "AMPS": "&", "PIPE": "|", "CARET": "^", "EXCL": "!",
     "UNDER": "_", "EQUAL": "=", "KP_EQUAL": "=", "DLLR": "$", "AT": "@", "PRCNT": "%", "QMARK": "?",
     "ASTRK": "*", "PLUS": "+", "BSLH": "\\", "MINUS": "-", "DQT": "\"",
-    "SPACE": "Space", "TAB": "Tab", "ENTER": "Enter", "BSPC": "Bksp", "ESC": "Esc",
+    "SPACE": "Space", "TAB": "Tab", "ENTER": "Enter", "BSPC": "Bksp", "DEL": "Del", "ESC": "Esc",
     "LEFT": "←", "RIGHT": "→", "UP": "↑", "DOWN": "↓", "CLCK": "Caps", "INS": "Ins",
     "HOME": "Home", "END": "End", "PG_UP": "PgUp", "PG_DN": "PgDn",
     "LGUI": "Super", "RGUI": "Super", "LALT": "Alt", "RALT": "AltGr", "LCTRL": "Ctrl", "RCTRL": "Ctrl",
@@ -90,7 +90,7 @@ for i, b in enumerate(layers[0][1]):
 META = [
     ("Base", "Always on", "Tap for the letter, hold for the modifier or layer shown underneath."),
     ("Nav", "Hold Space", "Arrows and paging on the right. Trackball scrolls while this layer is held."),
-    ("Fn", "Hold Tab", "Function keys laid out like a numpad."),
+    ("Fn", "Hold Tab", "Function keys laid out like a numpad. Backspace becomes Delete."),
     ("Num", "Hold Backspace", "Numpad on the left hand."),
     ("Sym 2", "Hold Enter", "Shifted number-row symbols, numpad layout."),
     ("Sym", "Hold G or H", "Programming symbols on both hands."),
@@ -143,6 +143,12 @@ if "OUT_USB" in _out and "OUT_BLE" in _out:
     _letter = lambda i: label(layers[0][1][i])[0]
     OUT_ROW = (f'<tr><td>Output</td><td>Hold <kbd>Esc</kbd> + <kbd>{_letter(_out["OUT_USB"])}</kbd> = USB (wired computer), '
                f'<kbd>{_letter(_out["OUT_BLE"])}</kbd> = Bluetooth (current profile). Cable stays in and charging; the choice is remembered</td></tr>')
+
+# hold-tap timing straight from the homerow-mod behavior (&hml)
+hml = re.search(r"hml: hml \{(.*?)\};", body, flags=re.S).group(1)
+TERM = re.search(r"tapping-term-ms = <(\d+)>", hml).group(1)
+QUICK = re.search(r"quick-tap-ms = <(\d+)>", hml).group(1)
+ACH = re.search(r"achordion-timeout-ms = <(\d+)>", hml).group(1)
 
 page = f'''<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
@@ -227,10 +233,10 @@ kbd {{ font-family:"IBM Plex Mono",monospace; background:var(--key); border:1px 
         <tr><td>150 ms idle</td><td>Only fire after a short pause in typing, so rolls don't trigger them</td></tr>
       </table></section>
       <section class="card"><h3>Timing</h3><table>
-        <tr><td>Hold 200 ms</td><td>Home-row and layer keys switch to their hold action</td></tr>
-        <tr><td>Tap, then hold</td><td>Within 200 ms: repeats the tap key (e.g. <kbd>Bksp</kbd><kbd>Bksp</kbd>… or <kbd>jjjj</kbd>)</td></tr>
-        <tr><td>Fast typing</td><td>Home-row keys pressed within 100 ms of the last key always type the letter</td></tr>
-        <tr><td>Same hand</td><td>A home-row mod only becomes a modifier when the other key is on the opposite hand or a thumb. Same-hand mod combos (D+F = Ctrl+Shift) still work.</td></tr>
+        <tr><td>Hold {TERM} ms</td><td>Home-row and layer keys switch to their hold action, or sooner if another key is tapped while held</td></tr>
+        <tr><td>Tap, then hold</td><td>Within {QUICK} ms: repeats the tap key (e.g. <kbd>Bksp</kbd><kbd>Bksp</kbd>… or <kbd>jjjj</kbd>)</td></tr>
+        <tr><td>Same hand</td><td>A home-row mod becomes a modifier only with the opposite hand or a thumb; same hand types both letters. Same-hand mods (D+F = Ctrl+Shift) still work. Decided within {ACH} ms.</td></tr>
+        <tr><td>Thumbs</td><td>Thumb layer keys skip the same-hand check: thumb + any key reaches the layer</td></tr>
       </table></section>
       <section class="card"><h3>Trackball &amp; encoder</h3><table>
         <tr><td>Trackball</td><td>Moves the pointer on every layer</td></tr>

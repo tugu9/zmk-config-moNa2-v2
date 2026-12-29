@@ -1,0 +1,17 @@
+# Used by .github/workflows/draw.yml to draw config/mona2.keymap (output: keymap-drawer/).
+parse_config:
+  # The keymap is written with zmk-helpers macros (ZMK_LAYER, ZMK_COMBO, ...). The workflow
+  # fetches the module with west into the repo root; without this path no layers are found.
+  zmk_additional_includes:
+    - zmk-helpers/include
+  # Readable labels for keys that would otherwise show their raw binding.
+  raw_binding_map:
+    "&clr_all 0 0": {t: CLR ALL, h: 3 s}
+    "&ind_bat": BATT LED
+    "&ind_con": CONN LED
+    "&sys_reset": RESET
+    "&bootloader": BOOT
+    "&caps_word": CAPS WORD
+    "&mkp LCLK": L CLICK
+    "&mkp MCLK": M CLICK
+    "&mkp RCLK": R CLICK

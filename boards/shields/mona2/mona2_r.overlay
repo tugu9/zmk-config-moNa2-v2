@@ -59,7 +59,6 @@
         spi-max-frequency = <2000000>;
         irq-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
         cpi = <600>;
-        force-awake;    /* no sensor sleep until ZMK goes idle (30 s without input); see mona2_r.conf */
         //swap-xy;
         invert-x;       //COROPIT版ではコメントアウトを外す
         //invert-y;     //この個体ではY軸は反転不要だったためコメントアウト

@@ -9,8 +9,9 @@
  *     If it does, everything held back is released, so no intentional motion is lost.
  *     If it doesn't, it is discarded as jitter.
  *   - Typing guard: for `typing-guard-ms` after any key press (either half), the
- *     threshold is raised to `typing-threshold`, so keystroke vibration is ignored
- *     but grabbing the ball still works.
+ *     threshold is raised to `typing-threshold` within `typing-window-ms`, so keystroke
+ *     vibration is ignored but grabbing the ball still works. Motion held back during the
+ *     typing guard is discarded when it ends, so it can't help meet the lower threshold.
  *   - While the ball is moving, every event passes through untouched.
  *
  * Put it first in the listener's input-processors chain.
@@ -36,12 +37,14 @@ struct motion_guard_config {
     uint32_t window_ms;
     uint32_t rest_threshold;
     uint32_t typing_guard_ms;
+    uint32_t typing_window_ms;
     uint32_t typing_threshold;
 };
 
 struct motion_guard_data {
     bool open;               /* true while the ball is moving and events pass through */
     uint32_t last_motion_ms; /* last time any motion event arrived (passed or dropped) */
+    bool pending_typing;     /* pending motion was collected under the typing guard */
     uint32_t pending_start_ms;
     int32_t pending_x, pending_y; /* motion held back while closed */
     int32_t carry_x, carry_y;     /* released motion still owed to the other axis */
@@ -103,11 +106,14 @@ static int motion_guard_handle_event(const struct device *dev, struct input_even
         return ZMK_INPUT_PROC_CONTINUE;
     }
 
-    /* Closed: accumulate within the window, start over once it expires. */
-    if ((data->pending_x == 0 && data->pending_y == 0) ||
-        (now - data->pending_start_ms) > cfg->window_ms) {
+    /* Closed: accumulate within the window, start over once it expires or typing starts/ends. */
+    bool typing = typing_recently(cfg, now);
+    uint32_t window = typing ? cfg->typing_window_ms : cfg->window_ms;
+    if ((data->pending_x == 0 && data->pending_y == 0) || typing != data->pending_typing ||
+        (now - data->pending_start_ms) > window) {
         data->pending_x = data->pending_y = 0;
         data->pending_start_ms = now;
+        data->pending_typing = typing;
     }
     if (is_x) {
         data->pending_x += event->value;
@@ -115,7 +121,7 @@ static int motion_guard_handle_event(const struct device *dev, struct input_even
         data->pending_y += event->value;
     }
 
-    uint32_t threshold = typing_recently(cfg, now) ? cfg->typing_threshold : cfg->rest_threshold;
+    uint32_t threshold = typing ? cfg->typing_threshold : cfg->rest_threshold;
     uint32_t total = abs(data->pending_x) + abs(data->pending_y);
 
     if (total < threshold) {
@@ -149,6 +155,7 @@ static int motion_guard_init(const struct device *dev) { return 0; }
         .window_ms = DT_INST_PROP(n, window_ms),                                                   \
         .rest_threshold = DT_INST_PROP(n, rest_threshold),                                         \
         .typing_guard_ms = DT_INST_PROP(n, typing_guard_ms),                                       \
+        .typing_window_ms = DT_INST_PROP(n, typing_window_ms),                                     \
         .typing_threshold = DT_INST_PROP(n, typing_threshold),                                     \
     };                                                                                             \
     DEVICE_DT_INST_DEFINE(n, motion_guard_init, NULL, &motion_guard_data_##n,                      \

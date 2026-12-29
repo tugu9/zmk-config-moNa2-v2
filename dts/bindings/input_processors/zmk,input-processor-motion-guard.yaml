@@ -15,8 +15,8 @@ properties:
     description: Ball counts as resting after this long without motion
   window-ms:
     type: int
-    default: 150
-    description: While resting, motion must reach the threshold within this window
+    default: 400
+    description: While resting, motion must reach rest-threshold within this window
   rest-threshold:
     type: int
     default: 3
@@ -25,6 +25,10 @@ properties:
     type: int
     default: 300
     description: How long after a key press the higher typing threshold applies
+  typing-window-ms:
+    type: int
+    default: 150
+    description: Shortly after a key press, motion must reach typing-threshold within this window
   typing-threshold:
     type: int
     default: 8
